@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend.Dockerfile
+    container_name: voxscribe_backend
+    ports:
+      - "${APP_PORT:-3300}:8000"
+    volumes:
+      - ./backend:/app
+      - models_cache:/home/vox/.cache
+    environment:
+      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-}
+    networks:
+      - voxscribe
+    restart: unless-stopped
+
+  frontend:
+    image: node:20-alpine
+    container_name: voxscribe_frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host --port 5173"
+    ports:
+      - "${FRONTEND_PORT:-3301}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    networks:
+      - voxscribe
+    profiles:
+      - dev
+
+volumes:
+  models_cache:
+    driver: local
+  frontend_node_modules:
+    driver: local
+
+networks:
+  voxscribe:
+    driver: bridge

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxScribe</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>" />
+</head>
+<body>
+  <div id="app">
+
+    <header class="header">
+      <h1>VoxScribe</h1>
+      <p class="subtitle">Audio to lyrics transcription</p>
+    </header>
+
+    <!-- ── Mode Toggle ── -->
+    <nav class="mode-tabs">
+      <button class="mode-tab active" id="tab-server">Server (GPU)</button>
+      <button class="mode-tab" id="tab-browser">Browser</button>
+    </nav>
+
+    <!-- ── Upload Area ── -->
+    <section class="upload-area" id="upload-area">
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <p class="drop-text">Drop audio file here or <label class="file-label" for="file-input">browse</label></p>
+        <p class="drop-formats">MP3, WAV, FLAC, OGG, M4A</p>
+        <input type="file" id="file-input" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.wma,.aac" hidden />
+      </div>
+    </section>
+
+    <!-- ── Server Mode Options ── -->
+    <section class="options-panel" id="server-options">
+      <div class="option-group">
+        <label>Whisper model</label>
+        <select id="whisper-model">
+          <option value="tiny">Tiny (fastest, lower accuracy)</option>
+          <option value="base">Base (fast)</option>
+          <option value="small">Small (balanced)</option>
+          <option value="medium" selected>Medium (recommended)</option>
+          <option value="large">Large (best accuracy, slowest)</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="use-stems" checked />
+          Vocal separation (Demucs) — better for music
+        </label>
+      </div>
+    </section>
+
+    <!-- ── File Info Bar ── -->
+    <section class="file-info hidden" id="file-info">
+      <span class="file-name" id="file-name"></span>
+      <button class="btn-clear" id="btn-clear" title="Remove file">&times;</button>
+    </section>
+
+    <!-- ── Transcribe Button ── -->
+    <div class="controls">
+      <button class="btn-transcribe disabled" id="btn-transcribe" disabled>Transcribe</button>
+    </div>
+
+    <!-- ── Progress ── -->
+    <section class="progress-section hidden" id="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="progress-message" id="progress-message">Starting...</p>
+    </section>
+
+    <!-- ── Results ── -->
+    <section class="results-section hidden" id="results-section">
+      <div class="results-header">
+        <h2>Transcription</h2>
+        <div class="results-meta" id="results-meta"></div>
+        <div class="export-buttons">
+          <button class="btn-export" data-format="txt">TXT</button>
+          <button class="btn-export" data-format="srt">SRT</button>
+          <button class="btn-export" data-format="lrc">LRC</button>
+        </div>
+      </div>
+
+      <!-- Audio Player -->
+      <div class="audio-player">
+        <audio id="audio-player" controls></audio>
+      </div>
+
+      <!-- Lyrics Display -->
+      <div class="lyrics-container" id="lyrics-container"></div>
+
+      <!-- Full Text -->
+      <details class="full-text-details">
+        <summary>Full text</summary>
+        <div class="full-text" id="full-text"></div>
+      </details>
+    </section>
+
+    <p class="error-message" id="error-message"></p>
+
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

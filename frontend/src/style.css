@@ -1,0 +1,563 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Bodoni:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg-deep: #131318;
+  --bg-panel: #1a1a22;
+  --bg-surface: #22222e;
+  --border-dim: #2e2e3c;
+  --border-glow: #3a3a4c;
+
+  --text-primary: #edeae6;
+  --text-secondary: #908c96;
+  --text-muted: #5e5a66;
+
+  /* Teal accent — voice/waveform feel */
+  --teal-100: #d5f5f0;
+  --teal-300: #5eead4;
+  --teal-500: #14b8a6;
+  --teal-700: #0d7d6e;
+  --teal-glow: rgba(20, 184, 166, 0.15);
+  --teal-glow-strong: rgba(20, 184, 166, 0.35);
+
+  /* Active/processing */
+  --amber-300: #ffc857;
+  --amber-500: #f5a623;
+  --amber-glow: rgba(245, 166, 35, 0.15);
+
+  /* Error */
+  --red-400: #f87171;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Noise texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 640px;
+  padding: 40px 24px 60px;
+}
+
+/* ── Header ── */
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.header h1 {
+  font-family: 'Libre Bodoni', serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  margin-top: 6px;
+  opacity: 0.6;
+}
+
+/* ── Mode Tabs ── */
+
+.mode-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  background: var(--bg-panel);
+  border-radius: 8px;
+  padding: 3px;
+  width: fit-content;
+  margin: 0 auto 28px;
+}
+
+.mode-tab {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 24px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  outline: none;
+}
+
+.mode-tab:hover {
+  color: var(--text-secondary);
+}
+
+.mode-tab.active {
+  color: var(--teal-300);
+  background: var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ── Upload Area ── */
+
+.upload-area {
+  margin-bottom: 20px;
+}
+
+.drop-zone {
+  border: 2px dashed var(--border-glow);
+  border-radius: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--teal-500);
+  background: rgba(20, 184, 166, 0.04);
+}
+
+.drop-icon {
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  transition: color 0.3s ease;
+}
+
+.drop-zone:hover .drop-icon,
+.drop-zone.drag-over .drop-icon {
+  color: var(--teal-500);
+}
+
+.drop-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.file-label {
+  color: var(--teal-300);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.file-label:hover {
+  color: var(--teal-500);
+}
+
+.drop-formats {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── Options Panel ── */
+
+.options-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.option-group {
+  margin-bottom: 12px;
+}
+
+.option-group:last-child {
+  margin-bottom: 0;
+}
+
+.option-group label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.option-group select {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 8px 12px;
+  width: 100%;
+  outline: none;
+  cursor: pointer;
+}
+
+.option-group select:focus {
+  border-color: var(--teal-500);
+}
+
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 12px !important;
+  color: var(--text-secondary) !important;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--teal-500);
+  width: 16px;
+  height: 16px;
+}
+
+/* ── File Info Bar ── */
+
+.file-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.file-name {
+  font-size: 12px;
+  color: var(--teal-300);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-clear {
+  font-size: 18px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.btn-clear:hover {
+  color: var(--red-400);
+}
+
+/* ── Transcribe Button ── */
+
+.controls {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.btn-transcribe {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bg-deep);
+  background: var(--teal-500);
+  border: none;
+  border-radius: 8px;
+  padding: 14px 48px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.btn-transcribe:hover:not(:disabled) {
+  background: var(--teal-300);
+  box-shadow: 0 0 24px var(--teal-glow-strong);
+}
+
+.btn-transcribe:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-transcribe.disabled,
+.btn-transcribe:disabled {
+  background: var(--border-glow);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* ── Progress ── */
+
+.progress-section {
+  margin-bottom: 28px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--border-dim);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--teal-700), var(--teal-300));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.progress-message {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+/* ── Results ── */
+
+.results-section {
+  border-top: 1px solid var(--border-dim);
+  padding-top: 24px;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.results-header h2 {
+  font-family: 'Libre Bodoni', serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.results-meta {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  flex: 1;
+}
+
+.export-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-export {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-export:hover {
+  border-color: var(--teal-500);
+  color: var(--teal-300);
+}
+
+/* ── Audio Player ── */
+
+.audio-player {
+  margin-bottom: 20px;
+}
+
+.audio-player audio {
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+  outline: none;
+}
+
+/* ── Lyrics ── */
+
+.lyrics-container {
+  max-height: 400px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-glow) transparent;
+  margin-bottom: 20px;
+}
+
+.lyrics-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.lyrics-container::-webkit-scrollbar-thumb {
+  background: var(--border-glow);
+  border-radius: 2px;
+}
+
+.lyric-line {
+  display: flex;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lyric-line:hover {
+  background: var(--bg-panel);
+}
+
+.lyric-line.active {
+  background: rgba(20, 184, 166, 0.08);
+  border-left: 2px solid var(--teal-500);
+  padding-left: 10px;
+}
+
+.lyric-time {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  min-width: 36px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.lyric-line.active .lyric-time {
+  color: var(--teal-500);
+}
+
+.lyric-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.lyric-line.active .lyric-text {
+  color: var(--text-primary);
+}
+
+/* ── Full Text ── */
+
+.full-text-details {
+  margin-top: 12px;
+}
+
+.full-text-details summary {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.full-text-details summary:hover {
+  color: var(--text-secondary);
+}
+
+.full-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  padding: 12px;
+  background: var(--bg-panel);
+  border-radius: 8px;
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+/* ── Error ── */
+
+.error-message {
+  font-size: 12px;
+  color: var(--red-400);
+  text-align: center;
+  margin-top: 16px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.error-message.visible {
+  opacity: 1;
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 480px) {
+  #app {
+    padding: 24px 16px 40px;
+  }
+
+  .drop-zone {
+    padding: 28px 16px;
+  }
+
+  .btn-transcribe {
+    padding: 12px 36px;
+    font-size: 12px;
+  }
+
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lyric-line {
+    gap: 8px;
+  }
+}
